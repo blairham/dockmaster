@@ -547,6 +547,9 @@ func (a *App) buildChrome(t theme.Theme, headless, crumbsless bool) {
 	a.commandBar = chrome.NewCommandBar(t, chrome.CommandBarOpts{
 		Prompt:    "🐳:",
 		CharLimit: 128,
+		// bubbles v2.2.2 truncates the inline completion to Width minus
+		// what is typed, so an unset width (0) shows none of it.
+		Width: 128,
 		SuggestFn: func(value string) []string {
 			if best := fuzzyMatch(value, aliasNames(a.aliases)...); best != "" {
 				return []string{best}
