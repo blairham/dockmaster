@@ -16,6 +16,13 @@ hand. Changes not yet released are one file each under `.changes/unreleased/`
 the next version is the largest bump among them. See
 [docs/versioning.md](docs/versioning.md).
 
+## [0.2.2](https://github.com/blairham/dockmaster/compare/v0.2.1...v0.2.2) (2026-12-04)
+
+
+### Fixed
+
+* keep the last table row on screen when stepping up from the bottom ([#160](https://github.com/blairham/dockmaster/issues/160)) ([26a391d](https://github.com/blairham/dockmaster/commit/26a391d6095e60d28a41389362e6ced2532dabe8)), closes [#87](https://github.com/blairham/dockmaster/issues/87)
+
 ## [0.2.1](https://github.com/blairham/dockmaster/compare/v0.2.0...v0.2.1) (2026-11-23)
 
 
