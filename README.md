@@ -13,6 +13,8 @@ Built on [tuikit](https://github.com/blairham/tuikit), a shared Bubble Tea chrom
 
 ![dockmaster's containers view](docs/images/containers.png)
 
+More in [docs/screenshots.md](docs/screenshots.md).
+
 ## Install
 
 ```bash
@@ -129,19 +131,6 @@ Every `:` command, its other spellings, and each view's keys are in **[docs/comm
 
 Your own `:` names go in `aliases.yaml`, your own keys in `hotkeys.yaml`, your own commands on the selected row in `plugins.yaml` or one file each in `plugins/` (with `inputs` and `pipes`), where `enter` jumps to in `jumps.yaml`, and each view's columns in `views.yaml` — including columns of your own read from a label or a field, as in `SVC:.Labels.com\.docker\.compose\.service` — all in k9s's formats: see [`docs/design/config.md`](docs/design/config.md). `-c` starts on any command or alias, and `dockmaster info` shows where everything lives.
 
-## Screenshots
-
-| | |
-|---|---|
-| ![Help: every key the view takes](docs/images/help.png) | ![A container's healthcheck, probe by probe](docs/images/health.png) |
-| **`?`** — every key the view takes, by section | **`H`** — a container's healthcheck, newest probe first |
-| ![Tailing a container's log](docs/images/logs.png) | ![Running a container from an image](docs/images/run.png) |
-| **`enter`** — the log, following, with a mark (`m`) | **`u`** on an image — `docker run` as a form |
-| ![Two containers marked for a bulk action](docs/images/marks.png) | ![Browsing a volume's files](docs/images/volume.png) |
-| **`space`** — rows marked; `x`, `R` or `ctrl-d` act on all of them | **`enter`** on a volume — its files, read through a read-only helper |
-
-`make screenshots` regenerates all of them — see [Development](#development).
-
 ## Notes
 
 - **Compose projects are labels**, folded from `com.docker.compose.project`. In the projects view `l` follows every container's logs in one stream, each line prefixed with its container as `docker compose logs -f` prints it (containers that start later join), `u` is `docker compose up -d`, `e` opens the compose file in `$EDITOR` and runs `up -d` when it comes back changed, `R` restart, `p` pull, `s` scales a service (`up -d --scale svc=N --no-recreate svc`; fewer containers confirms), `b` builds (`compose build`, streamed, optionally then `up -d`), `y` shows `compose config` (the merged YAML), `ctrl-d` `compose down` (confirms; volumes kept), run against the compose files the labels record. When those files are not on this machine — a remote daemon, a moved checkout — the keys fall back to acting on the containers directly. See [`docs/design/compose.md`](docs/design/compose.md).
@@ -163,7 +152,8 @@ go test -short ./...    # skip the live-daemon tests
 `make screenshots` re-renders `docs/images/` with [VHS](https://github.com/charmbracelet/vhs)
 (`brew install vhs`). It stages the five-container `shop` project from
 `docs/demo/compose.yaml` on `DEMO_HOST` (OrbStack's socket by default — pick a
-daemon with nothing of yours on it, since the shots show every container),
+daemon with nothing of yours on it: the shots show every container, and the
+target refuses a daemon holding any container or volume outside `shop`),
 plays `docs/demo/screenshots.tape`, and takes the project down again.
 
 Linting is a pre-commit hook (`pre-commit install`), not a make target — a
