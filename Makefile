@@ -62,13 +62,21 @@ clean: ## Remove build output
 	rm -rf dist
 
 # DEMO_HOST is the daemon the screenshots are staged on — an empty one, so
-# nothing of the developer's own appears. OrbStack's by default.
+# nothing of the developer's own appears. OrbStack's by default. The target
+# refuses a daemon holding any container or volume outside the demo's `shop`
+# project: the shots show every container, and a work project's names are
+# not ours to publish.
 DEMO_HOST ?= unix://$(HOME)/.orbstack/run/docker.sock
 DEMO_SOCK := /tmp/dockmaster-demo/docker.sock
 
 .PHONY: screenshots
 screenshots: build ## Render docs/images with VHS on a staged demo daemon
 	@command -v vhs >/dev/null || { echo "needs vhs: brew install vhs" >&2; exit 1; }
+	@ctrs=$$(DOCKER_HOST=$(DEMO_HOST) docker ps -a --format '{{.Names}} {{.Label "com.docker.compose.project"}}') \
+		&& vols=$$(DOCKER_HOST=$(DEMO_HOST) docker volume ls --format '{{.Name}} {{.Label "com.docker.compose.project"}}') \
+		|| { echo "cannot list DEMO_HOST $(DEMO_HOST); refusing to screenshot it" >&2; exit 1; }; \
+	others=$$(printf '%s\n%s\n' "$$ctrs" "$$vols" | awk 'NF && $$2 != "shop" {print $$1}'); \
+	if [ -n "$$others" ]; then echo "DEMO_HOST $(DEMO_HOST) is not empty; refusing to screenshot it:" >&2; echo "$$others" | sed 's/^/  /' >&2; exit 1; fi
 	@mkdir -p $(dir $(DEMO_SOCK)) && ln -sfn $(patsubst unix://%,%,$(DEMO_HOST)) $(DEMO_SOCK)
 	DOCKER_HOST=$(DEMO_HOST) docker compose -f docs/demo/compose.yaml up -d --wait
 	DOCKMASTER_DEMO_HOST=unix://$(DEMO_SOCK) DOCKMASTER_CONFIG_DIR=$$(mktemp -d) vhs docs/demo/screenshots.tape; \
