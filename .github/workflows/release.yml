@@ -78,9 +78,9 @@ jobs:
       # -short, as in CI: the live-daemon tests read whatever the runner's
       # daemon holds, which is not a fixture.
       test-command: go test -race -short ./...
-      # blairham/goreleaser homebrew-bottles-layout-v2: goreleaser/goreleaser#7342's
+      # blairham/goreleaser homebrew-bottles-layout-v3: goreleaser/goreleaser#7342's
       # head plus keg layout, for the formula's dm symlink.
-      goreleaser-ref: d7080cb0970bae43c13ec1c5ff076fe461c50533
+      goreleaser-ref: 9cc743e8e59b1b2917aa17fa32732067b02aa8d6
     secrets:
       # A fine-grained token with contents:write on blairham/homebrew-tap
       # only; GITHUB_TOKEN cannot push to another repository.
