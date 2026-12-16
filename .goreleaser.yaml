@@ -93,6 +93,7 @@ homebrew_bottles:
     description: "k9s-style terminal UI for Docker"
     license: "Apache-2.0"
     bottles:
+      github_packages: blairham/dockmaster
       files:
         - dst: bin/dm
           link: dockmaster
