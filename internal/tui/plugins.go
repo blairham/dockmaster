@@ -341,8 +341,7 @@ type pendingPlugin struct {
 // runPlugin starts p on the selected row, once readonly allows: through
 // its inputs form when it has inputs, else straight to confirm and run.
 func (a *App) runPlugin(p Plugin) tea.Cmd {
-	if a.readonly && p.Dangerous {
-		a.errFlash = "readonly mode — plugin " + p.Name + " is marked dangerous and refused"
+	if a.refuseDangerousInReadonly(p) {
 		return nil
 	}
 	vars, ok := a.pluginVars()
@@ -359,7 +358,19 @@ func (a *App) runPlugin(p Plugin) tea.Cmd {
 	return a.launchPlugin(p, vars)
 }
 
-// submitPluginInputs runs the plugin whose form was submitted, each value
+// refuseDangerousInReadonly reports whether p must not run because readonly
+// mode is on and p is dangerous. It is checked again on every path to a run:
+// a reload or :readonly can turn readonly on after the inputs form or the
+// confirm opened.
+func (a *App) refuseDangerousInReadonly(p Plugin) bool {
+	if a.readonly && p.Dangerous {
+		a.errFlash = "readonly mode — plugin " + p.Name + " is marked dangerous and refused"
+		return true
+	}
+	return false
+}
+
+// submitPluginInputs runs the plugin whose form was submitted, each value, each value
 // added to its variables as INPUT_<NAME>. The form closes first, so the
 // confirm and the plugin's own screen are over the view it started from.
 func (a *App) submitPluginInputs(param string) tea.Cmd {
@@ -388,6 +399,11 @@ func (a *App) submitPluginInputs(param string) tea.Cmd {
 // it asks for one. Only args are expanded: pipes run as written, as in
 // k9s.
 func (a *App) launchPlugin(p Plugin, vars map[string]string) tea.Cmd {
+	// A reload (or :readonly) while the inputs form was open can have turned
+	// readonly on since runPlugin let the plugin start.
+	if a.refuseDangerousInReadonly(p) {
+		return nil
+	}
 	argv := make([]string, 0, len(p.Args))
 	for _, arg := range p.Args {
 		argv = append(argv, expandPluginVars(arg, vars))
@@ -413,6 +429,10 @@ func (a *App) launchPlugin(p Plugin, vars map[string]string) tea.Cmd {
 // it to a shell, or in the background, its outcome a flash. A plugin with
 // pipes runs as a pipeline, every command exec'd directly.
 func (a *App) execPlugin(p Plugin, argv []string, vars map[string]string) tea.Cmd {
+	// A reload while the confirm dialog was up can have turned readonly on.
+	if a.refuseDangerousInReadonly(p) {
+		return nil
+	}
 	bin, err := exec.LookPath(p.Command)
 	if err != nil {
 		a.errFlash = "plugin " + p.Name + ": " + p.Command + " is not on PATH"

@@ -295,6 +295,52 @@ func TestPluginInputsReadonly(t *testing.T) {
 	}
 }
 
+// TestPluginInputsReadonlyAfterReload: a reload (or :readonly) that turns
+// readonly on while a dangerous plugin's inputs form is open refuses the
+// plugin on submit, and a reload while its confirm is up refuses it too.
+func TestPluginInputsReadonlyAfterReload(t *testing.T) {
+	rec, out := envRecorder(t)
+	a := pluginApp(t, Options{}, inputPlugin(config.Plugin{
+		Command: rec, Dangerous: true, Confirm: no(),
+	}, config.PluginInput{Name: "tag", Default: "x"}))
+	if cmd := step(a, tea.KeyPressMsg{Code: tea.KeyF5}); cmd != nil {
+		runOnce(a, cmd)
+	}
+	if a.view != style.ViewPluginForm {
+		t.Fatalf("F5 did not open the form: view %v", a.view)
+	}
+	a.readonly = true // a reload turns readonly on while the form is open
+	runOnce(a, step(a, key("enter")))
+	if got := read(t, out); got != "" {
+		t.Errorf("readonly ran a dangerous plugin from its open form: %q", got)
+	}
+	if !strings.Contains(a.errFlash, "readonly") || !strings.Contains(a.errFlash, "dangerous") {
+		t.Errorf("refusal flash %q, want readonly and dangerous", a.errFlash)
+	}
+
+	// A reload while the confirm is up refuses the confirmed run too.
+	rec2, out2 := envRecorder(t)
+	b := pluginApp(t, Options{}, inputPlugin(config.Plugin{
+		Command: rec2, Dangerous: true, Confirm: yes(),
+	}, config.PluginInput{Name: "tag", Default: "x"}))
+	if cmd := step(b, tea.KeyPressMsg{Code: tea.KeyF5}); cmd != nil {
+		runOnce(b, cmd)
+	}
+	step(b, key("enter")) // submit opens the confirm
+	if !b.confirm.Active() {
+		t.Fatal("submit did not open the confirm")
+	}
+	b.readonly = true
+	step(b, key("tab"))
+	runOnce(b, step(b, key("enter")))
+	if got := read(t, out2); got != "" {
+		t.Errorf("readonly ran a dangerous plugin from its confirm: %q", got)
+	}
+	if !strings.Contains(b.errFlash, "readonly") || !strings.Contains(b.errFlash, "dangerous") {
+		t.Errorf("refusal flash %q, want readonly and dangerous", b.errFlash)
+	}
+}
+
 // fakeBin writes an executable script into dir.
 func fakeBin(t *testing.T, dir, name, body string) {
 	t.Helper()
