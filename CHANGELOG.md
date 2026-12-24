@@ -16,6 +16,19 @@ hand. Changes not yet released are one file each under `.changes/unreleased/`
 the next version is the largest bump among them. See
 [docs/versioning.md](docs/versioning.md).
 
+## [0.3.0](https://github.com/blairham/dockmaster/compare/v0.2.1...v0.3.0) (2026-12-24)
+
+
+### Added
+
+* **release:** host the homebrew bottles on GitHub Packages ([#216](https://github.com/blairham/dockmaster/issues/216)) ([aca5bb5](https://github.com/blairham/dockmaster/commit/aca5bb565ec4d47a740704a4fd4263dd7a82a17f))
+
+
+### Fixed
+
+* keep the last table row on screen when stepping up from the bottom ([#160](https://github.com/blairham/dockmaster/issues/160)) ([26a391d](https://github.com/blairham/dockmaster/commit/26a391d6095e60d28a41389362e6ced2532dabe8)), closes [#87](https://github.com/blairham/dockmaster/issues/87)
+* **plugins:** refuse a dangerous plugin when readonly turns on after its form or confirm opens ([#218](https://github.com/blairham/dockmaster/issues/218)) ([4a96788](https://github.com/blairham/dockmaster/commit/4a967883918bd58b3fe23b02dcdb5f4b3cc17963))
+
 ## [0.2.1](https://github.com/blairham/dockmaster/compare/v0.2.0...v0.2.1) (2026-11-23)
 
 
