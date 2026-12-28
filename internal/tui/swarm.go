@@ -40,8 +40,6 @@ func (a *App) handleSwarmRefresh(msg views.SwarmRefreshMsg) (tea.Model, tea.Cmd)
 
 // swarmAction carries out one of the swarm views' actions; ok is false for
 // an action that is not one.
-//
-//nolint:gocyclo // flat action dispatch, one case per swarm action
 func (a *App) swarmAction(action, param string) (tea.Cmd, bool) {
 	switch action {
 	case views.ActSwarmInspect:

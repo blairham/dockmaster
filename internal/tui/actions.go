@@ -108,7 +108,7 @@ var mutating = map[string]bool{
 // handleAction turns a view's (action, param) request into state changes
 // and commands. Every mutation in dockmaster funnels through here.
 //
-//nolint:gocyclo,gocognit,funlen // flat action dispatch; splitting it hides the readonly gate
+//nolint:gocognit,funlen // flat action dispatch; splitting it hides the readonly gate
 func (a *App) handleAction(action, param string) (tea.Model, tea.Cmd) {
 	if action == "" {
 		return a, nil
@@ -987,7 +987,7 @@ func confirmTitle(action string) string {
 
 // executeConfirmed runs an action the user just approved.
 //
-//nolint:gocyclo,funlen // flat action dispatch: one case per confirmed action, long by count not depth
+//nolint:funlen // flat action dispatch: one case per confirmed action, long by count not depth
 func (a *App) executeConfirmed(pa pendingAction) tea.Cmd {
 	if cmd, ok := a.swarmConfirmed(pa); ok {
 		return cmd
